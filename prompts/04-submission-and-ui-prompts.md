@@ -133,6 +133,18 @@ Allow both Owner/Admin and Counter users to access billing, products, customers,
 
 Restrict employee account creation and employee management to Owner/Admin only.
 
+## Prompt 4.9 - Paid Payment Shortcut
+
+**Role**
+
+Act as a billing UX developer.
+
+**Task**
+
+Add a `Paid` button beside the amount-paid input. Selecting it must fill the exact current grand total, update change to return, and mark the payment input as sufficient.
+
+Keep manual amount entry available for partial or overpaid transactions. Add a clear warning when no product total exists or when the entered amount is below the grand total.
+
 ## Prompt 4.5 - Payment, Stock Ledger, PDF, CSV, and Cancellation
 
 **Role**

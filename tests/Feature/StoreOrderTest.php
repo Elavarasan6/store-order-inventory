@@ -26,7 +26,9 @@ class StoreOrderTest extends TestCase
         $this->get('/billing')
             ->assertOk()
             ->assertSee('customerSelect')
-            ->assertSee('productChoices');
+            ->assertSee('productChoices')
+            ->assertSee('paidButton')
+            ->assertSee('Paid');
     }
 
     private function product(array $attributes = []): Product

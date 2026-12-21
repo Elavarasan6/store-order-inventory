@@ -86,7 +86,11 @@
                                 <div class="d-flex justify-content-between py-1"><span>Tax</span><strong id="orderTax">₹0.00</strong></div>
                                 <div class="d-flex justify-content-between border-top mt-2 pt-2"><span class="fw-bold">Grand Total</span><strong class="fs-5" id="grandTotal">₹0.00</strong></div>
                                 <label for="amountPaid" class="form-label small text-secondary mt-3 mb-1">Amount Given by Customer</label>
-                                <input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}" placeholder="₹0.00">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">₹</span>
+                                    <input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}" placeholder="Enter amount">
+                                    <button type="button" class="btn btn-success" id="paidButton"><i class="bi bi-check2-circle me-1"></i>Paid</button>
+                                </div>
                                 <div class="d-flex justify-content-between pt-3"><span>Change to Return</span><strong id="balance">₹0.00</strong></div>
                                 <div class="text-end small text-secondary mt-1" id="paymentStatus">Leave blank if payment will be recorded later.</div>
                             </div>
@@ -207,6 +211,22 @@ function updateTotals() {
 
 document.getElementById('addRow').addEventListener('click', addRow);
 document.getElementById('amountPaid').addEventListener('input', updateTotals);
+document.getElementById('paidButton').addEventListener('click', () => {
+    const grandTotalText = document.getElementById('grandTotal').textContent
+        .replace('₹', '')
+        .replace(',', '')
+        .trim();
+    const grandTotal = parseFloat(grandTotalText || '0');
+
+    if (grandTotal <= 0) {
+        document.getElementById('paymentStatus').textContent = 'Add at least one product before selecting Paid.';
+        document.getElementById('paymentStatus').className = 'text-end small text-danger';
+        return;
+    }
+
+    document.getElementById('amountPaid').value = grandTotal.toFixed(2);
+    document.getElementById('amountPaid').dispatchEvent(new Event('input', { bubbles: true }));
+});
 customerSelect.addEventListener('change', () => {
     const option = customerSelect.options[customerSelect.selectedIndex];
     if (!option || !option.value) {
