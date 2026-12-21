@@ -1,0 +1,166 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\SendOrderConfirmation;
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Tests\TestCase;
+
+class StoreOrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function product(array $attributes = []): Product
+    {
+        return Product::create(array_merge([
+            'name' => 'Bread',
+            'code' => 'PRD-BREAD',
+            'price' => '50.00',
+            'tax_percentage' => '5.00',
+            'stock_quantity' => 10,
+        ], $attributes));
+    }
+
+    public function test_it_successfully_creates_an_order(): void
+    {
+        $product = $this->product();
+
+        $response = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.subtotal', '100.00')
+            ->assertJsonPath('data.grand_total', '105.00');
+    }
+
+    public function test_it_calculates_subtotal_correctly(): void
+    {
+        $product = $this->product(['price' => '50.00']);
+
+        $response = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ]);
+
+        $response->assertJsonPath('data.subtotal', '100.00');
+    }
+
+    public function test_it_calculates_tax_correctly(): void
+    {
+        $product = $this->product(['price' => '50.00', 'tax_percentage' => '8.00']);
+
+        $response = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ]);
+
+        $response->assertJsonPath('data.tax_amount', '8.00');
+    }
+
+    public function test_it_calculates_grand_total_correctly(): void
+    {
+        $product = $this->product(['price' => '50.00', 'tax_percentage' => '8.00']);
+
+        $response = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ]);
+
+        $response->assertJsonPath('data.grand_total', '108.00');
+    }
+
+    public function test_it_deducts_stock_after_successful_order(): void
+    {
+        $product = $this->product(['stock_quantity' => 10]);
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ])->assertCreated();
+
+        $this->assertSame(7, $product->fresh()->stock_quantity);
+    }
+
+    public function test_it_rejects_insufficient_stock(): void
+    {
+        $product = $this->product(['stock_quantity' => 2]);
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ])->assertStatus(422);
+    }
+
+    public function test_stock_remains_unchanged_after_failed_order(): void
+    {
+        $product = $this->product(['stock_quantity' => 2]);
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ])->assertStatus(422);
+
+        $this->assertSame(2, $product->fresh()->stock_quantity);
+    }
+
+    public function test_it_rejects_missing_customer_information(): void
+    {
+        $product = $this->product();
+
+        $this->postJson('/api/orders', [
+            'customer' => ['email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertStatus(422);
+    }
+
+    public function test_it_rejects_invalid_quantity(): void
+    {
+        $product = $this->product();
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 0]],
+        ])->assertStatus(422);
+    }
+
+    public function test_it_retrieves_customer_order_history(): void
+    {
+        $product = $this->product();
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertCreated();
+
+        $this->getJson('/api/customers/orders?email=john@example.com')
+            ->assertOk()
+            ->assertJsonPath('data.customer.email', 'john@example.com')
+            ->assertJsonCount(1, 'data.orders');
+    }
+
+    public function test_it_retrieves_low_stock_products(): void
+    {
+        $this->product(['name' => 'Low Item', 'code' => 'LOW-1', 'stock_quantity' => 2]);
+
+        $this->getJson('/api/products/low-stock')
+            ->assertOk()
+            ->assertJsonFragment(['code' => 'LOW-1', 'stock_quantity' => 2]);
+    }
+
+    public function test_it_dispatches_order_confirmation_job(): void
+    {
+        Queue::fake();
+        $product = $this->product();
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertCreated();
+
+        Queue::assertPushed(SendOrderConfirmation::class);
+    }
+}

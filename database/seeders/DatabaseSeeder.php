@@ -1,0 +1,59 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Customer;
+use App\Models\Product;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        $products = [
+            ['Bread', 'PRD-BREAD', 50.00, 5.00, 4],
+            ['Milk', 'PRD-MILK', 32.00, 5.00, 9],
+            ['Eggs', 'PRD-EGGS', 72.00, 0.00, 2],
+            ['Rice', 'PRD-RICE', 95.00, 5.00, 35],
+            ['Cooking Oil', 'PRD-OIL', 180.00, 12.00, 18],
+            ['Sugar', 'PRD-SUGAR', 45.00, 5.00, 28],
+            ['Tea', 'PRD-TEA', 120.00, 12.00, 12],
+            ['Coffee', 'PRD-COFFEE', 220.00, 18.00, 22],
+            ['Soap', 'PRD-SOAP', 35.00, 18.00, 42],
+            ['Shampoo', 'PRD-SHAMPOO', 150.00, 18.00, 6],
+        ];
+
+        foreach ($products as [$name, $code, $price, $tax, $stock]) {
+            Product::query()->updateOrCreate(
+                ['code' => $code],
+                [
+                    'name' => $name,
+                    'price' => $price,
+                    'tax_percentage' => $tax,
+                    'stock_quantity' => $stock,
+                ],
+            );
+        }
+
+        $customers = [
+            ['John Kumar', 'john@example.com'],
+            ['Priya Sharma', 'priya@example.com'],
+            ['Arun Raj', 'arun@example.com'],
+            ['Meera Nair', 'meera@example.com'],
+            ['David Thomas', 'david@example.com'],
+        ];
+
+        foreach ($customers as [$name, $email]) {
+            Customer::query()->updateOrCreate(
+                ['email' => $email],
+                ['name' => $name],
+            );
+        }
+    }
+}
