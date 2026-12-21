@@ -21,6 +21,7 @@ class ProductFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'code' => fake()->unique()->bothify('PRD-####'),
             'price' => fake()->randomFloat(2, 10, 1000),
+            'purchase_price' => fake()->randomFloat(2, 5, 800),
             'tax_percentage' => fake()->randomElement([0, 5, 12, 18]),
             'stock_quantity' => fake()->numberBetween(0, 100),
         ];
