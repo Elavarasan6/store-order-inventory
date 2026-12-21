@@ -76,6 +76,21 @@ Improve the generated invoice and payment fields. Provide a print-friendly profe
 
 Make amount paid optional. When entered, require it to be at least the grand total. Display payment shortages in the billing screen and reject underpayment through the server.
 
+## Prompt 4.3.3 - Wireframe Matching
+
+**Role**
+
+Act as a frontend layout developer.
+
+**Task**
+
+Match the provided Store Billing — New Order wireframe: compact customer fields, product table with Product, Qty, Price, and Line Total columns, a low-stock alert panel, a payment summary, amount given by customer, change to return, and a prominent Generate Bill button.
+
+**Constraints**
+
+- Preserve modern application navigation.
+- Keep tax and totals calculated by the Laravel backend.
+
 ## Prompt 4.4 - Testing and Submission
 
 **Role**

@@ -3,83 +3,88 @@
 @section('title', 'Store Billing')
 
 @section('content')
-<div class="d-flex flex-column flex-md-row justify-content-between align-md-items-center mb-4 gap-3">
-    <div>
-        <p class="text-uppercase text-primary fw-bold small mb-1">Point of sale</p>
-        <h1 class="h3 fw-bold mb-1">Create a new bill</h1>
-        <p class="text-secondary mb-0">Select a customer and add products to generate an invoice.</p>
-    </div>
-</div>
-<div class="row g-4">
-    <div class="col-lg-9">
-        <div class="card">
-            <div class="card-body">
-                <h1 class="h4 mb-4">New Order</h1>
+<div class="reference-billing">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4 p-lg-5">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <p class="text-primary fw-bold small text-uppercase mb-1">Point of sale</p>
+                    <h1 class="h4 fw-bold mb-0">New Order</h1>
+                </div>
+                <span class="badge soft-success rounded-pill px-3 py-2">Counter Online</span>
+            </div>
                 <form method="POST" action="{{ route('orders.store') }}" id="orderForm">
                     @csrf
-                    <h2 class="h6 text-secondary">Customer</h2>
+                    <h2 class="h6 fw-bold mb-3">Customer</h2>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label class="form-label">Email</label>
-                            <input type="email" name="customer[email]" id="customerEmail" class="form-control" value="{{ old('customer.email') }}" required>
+                            <label class="form-label small text-secondary mb-1">Email</label>
+                            <input type="email" name="customer[email]" id="customerEmail" class="form-control" value="{{ old('customer.email') }}" placeholder="e.g. thomas@example.com" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Name</label>
-                            <input type="text" name="customer[name]" id="customerName" class="form-control" value="{{ old('customer.name') }}" required>
+                            <label class="form-label small text-secondary mb-1">Name</label>
+                            <input type="text" name="customer[name]" id="customerName" class="form-control" value="{{ old('customer.name') }}" placeholder="Customer name or auto-filled email" required>
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h2 class="h6 text-secondary mb-0">Products</h2>
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="addRow">Add Product</button>
-                    </div>
-                    <div class="table-responsive mt-2">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Product</th><th style="width:100px">Qty</th><th>Unit Price</th>
-                                    <th>Tax</th><th>Subtotal</th><th>Tax Amount</th><th>Total</th><th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="itemRows"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="row justify-content-end">
-                        <div class="col-md-5">
-                            <table class="table">
-                                <tr><th>Subtotal</th><td class="text-end" id="orderSubtotal">₹0.00</td></tr>
-                                <tr><th>Total Tax</th><td class="text-end" id="orderTax">₹0.00</td></tr>
-                                <tr><th>Grand Total</th><td class="text-end fw-bold" id="grandTotal">₹0.00</td></tr>
-                                <tr>
-                                    <th><label for="amountPaid" class="mb-0">Amount Paid</label></th>
-                                    <td><input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}" placeholder="Optional"></td>
-                                </tr>
-                                <tr><th>Change to Return</th><td class="text-end" id="balance">₹0.00</td></tr>
-                                <tr><td colspan="2" class="text-end small text-secondary" id="paymentStatus">Leave blank if payment will be recorded later.</td></tr>
-                            </table>
+                    <div class="row g-4">
+                        <div class="col-lg-9">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h2 class="h6 fw-bold mb-0">Products</h2>
+                            </div>
+                            <div class="border rounded-3 overflow-hidden">
+                                <div class="table-responsive">
+                                    <table class="table align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">Product</th>
+                                                <th style="width:90px">Qty</th>
+                                                <th style="width:100px">Price</th>
+                                                <th style="width:105px">Line Total</th>
+                                                <th style="width:50px"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="itemRows"></tbody>
+                                    </table>
+                                </div>
+                                <button type="button" class="btn border-0 text-primary w-100 py-3 text-start ps-3" id="addRow">
+                                    <i class="bi bi-plus-lg me-2"></i>Add another product
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="border border-warning rounded-3 p-3 h-100" style="background:#fffdf7">
+                                <h2 class="h6 fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Low Stock Alert</h2>
+                                @forelse ($lowStock as $product)
+                                    <div class="d-flex justify-content-between small py-1">
+                                        <span>{{ $product->name }}</span>
+                                        <strong class="text-danger">{{ $product->stock_quantity }} left</strong>
+                                    </div>
+                                @empty
+                                    <p class="text-muted small mb-0">No low-stock products.</p>
+                                @endforelse
+                            </div>
                         </div>
                     </div>
-                    <div class="d-grid d-md-flex justify-content-md-end">
-                        <button class="btn btn-success btn-lg" type="submit">Generate Bill</button>
+
+                    <h2 class="h6 fw-bold mt-4 mb-3">Payment</h2>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-5">
+                            <div class="border rounded-3 p-3">
+                                <div class="d-flex justify-content-between py-1"><span>Subtotal</span><strong id="orderSubtotal">₹0.00</strong></div>
+                                <div class="d-flex justify-content-between py-1"><span>Tax</span><strong id="orderTax">₹0.00</strong></div>
+                                <div class="d-flex justify-content-between border-top mt-2 pt-2"><span class="fw-bold">Grand Total</span><strong class="fs-5" id="grandTotal">₹0.00</strong></div>
+                                <label for="amountPaid" class="form-label small text-secondary mt-3 mb-1">Amount Given by Customer</label>
+                                <input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}" placeholder="₹0.00">
+                                <div class="d-flex justify-content-between pt-3"><span>Change to Return</span><strong id="balance">₹0.00</strong></div>
+                                <div class="text-end small text-secondary mt-1" id="paymentStatus">Leave blank if payment will be recorded later.</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <button class="btn btn-success btn-lg px-5 py-3" type="submit"><i class="bi bi-receipt me-2"></i>Generate Bill</button>
+                        </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-3">
-        <div class="card border-warning">
-            <div class="card-header bg-warning-subtle fw-bold">Low Stock Alert</div>
-            <div class="card-body">
-                @forelse ($lowStock as $product)
-                    <div class="d-flex justify-content-between border-bottom py-2">
-                        <span>{{ $product->name }}</span>
-                        <strong class="text-danger">{{ $product->stock_quantity }} left</strong>
-                    </div>
-                @empty
-                    <p class="text-muted mb-0">No low-stock products.</p>
-                @endforelse
-            </div>
         </div>
     </div>
 </div>
@@ -108,11 +113,8 @@ function addRow() {
         </td>
         <td><input type="number" name="items[${index}][quantity]" class="form-control quantity-input" min="1" value="1" required></td>
         <td class="unit-price">-</td>
-        <td class="tax-percent">-</td>
-        <td class="line-subtotal">₹0.00</td>
-        <td class="line-tax">₹0.00</td>
         <td class="line-total">₹0.00</td>
-        <td><button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button></td>`;
+        <td><button type="button" class="btn btn-light icon-action text-danger remove-row" title="Remove"><i class="bi bi-x-lg"></i></button></td>`;
     rows.appendChild(tr);
     tr.querySelector('.product-select').addEventListener('change', updateTotals);
     tr.querySelector('.quantity-input').addEventListener('input', updateTotals);
@@ -133,9 +135,6 @@ function updateTotals() {
 
         if (!product) {
             row.querySelector('.unit-price').textContent = '-';
-            row.querySelector('.tax-percent').textContent = '-';
-            row.querySelector('.line-subtotal').textContent = money(0);
-            row.querySelector('.line-tax').textContent = money(0);
             row.querySelector('.line-total').textContent = money(0);
             return;
         }
@@ -145,9 +144,6 @@ function updateTotals() {
         const lineTotal = lineSubtotal + lineTax;
 
         row.querySelector('.unit-price').textContent = money(product.price);
-        row.querySelector('.tax-percent').textContent = product.tax.toFixed(2) + '%';
-        row.querySelector('.line-subtotal').textContent = money(lineSubtotal);
-        row.querySelector('.line-tax').textContent = money(lineTax);
         row.querySelector('.line-total').textContent = money(lineTotal);
 
         subtotal += lineSubtotal;

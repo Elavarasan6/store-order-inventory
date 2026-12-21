@@ -93,6 +93,11 @@
             .bill-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
             .table { font-size: 12px; }
             .bill-footer { page-break-inside: avoid; }
+            .reference-billing .card { border-radius: 10px; }
+            .reference-billing .form-control, .reference-billing .form-select { min-height: 40px; border-radius: 6px; }
+            .reference-billing .table tbody td { padding: 9px 12px; border-color: #dfe5ec; }
+            .reference-billing .table tbody tr { background: #fff; }
+            .reference-billing .table thead th { background: #f4f7fb; color: #344054; font-size: 12px; text-transform: none; border-color: #dfe5ec; }
         }
         @media (max-width: 991.98px) {
             .sidebar { transform: translateX(-100%); transition: transform .22s ease; }
