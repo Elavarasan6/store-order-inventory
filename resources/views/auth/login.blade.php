@@ -55,10 +55,22 @@
                     <input type="checkbox" id="remember" name="remember" class="form-check-input">
                     <label for="remember" class="form-check-label text-secondary">Keep me signed in</label>
                 </div>
-                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</button>
+                <button type="submit" class="btn btn-primary w-100" id="loginSubmit">
+                    <span class="login-label"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+                    <span class="login-loading d-none"><span class="spinner-border spinner-border-sm me-2"></span>Signing in...</span>
+                </button>
             </form>
         </div>
     </div>
 </div>
+<script>
+const loginForm = document.querySelector('form[action="{{ route('login.store') }}"]');
+loginForm?.addEventListener('submit', () => {
+    const button = document.getElementById('loginSubmit');
+    button.disabled = true;
+    button.querySelector('.login-label').classList.add('d-none');
+    button.querySelector('.login-loading').classList.remove('d-none');
+});
+</script>
 </body>
 </html>

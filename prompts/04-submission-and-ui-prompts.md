@@ -133,6 +133,16 @@ Allow both Owner/Admin and Counter users to access billing, products, customers,
 
 Restrict employee account creation and employee management to Owner/Admin only.
 
+## Prompt 4.10 - Counter Privacy and Login Loading
+
+**Role**
+
+Act as a frontend and role-visibility developer.
+
+**Task**
+
+Remove gross revenue, gross profit, and profit margin cards from the Counter dashboard. Add a sign-in loading state with disabled submit button and spinner. Make success and error alerts automatically dismiss after six seconds.
+
 ## Prompt 4.9 - Paid Payment Shortcut
 
 **Role**

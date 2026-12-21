@@ -171,6 +171,13 @@
 document.getElementById('menuToggle')?.addEventListener('click', () => {
     document.getElementById('sidebar').classList.toggle('open');
 });
+
+document.querySelectorAll('.content > .alert').forEach(alert => {
+    window.setTimeout(() => {
+        alert.classList.add('opacity-0');
+        window.setTimeout(() => alert.remove(), 300);
+    }, 6000);
+});
 </script>
 @stack('scripts')
 </body>

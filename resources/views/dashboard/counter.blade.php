@@ -33,18 +33,6 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card"><div class="card-body p-4"><p class="text-secondary small mb-2">Gross Revenue</p><h3 class="fw-bold mb-0">₹{{ number_format($metrics['gross_revenue'], 2) }}</h3></div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card"><div class="card-body p-4"><p class="text-secondary small mb-2">Gross Profit</p><h3 class="fw-bold mb-0 text-success">₹{{ number_format($metrics['gross_profit'], 2) }}</h3></div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card"><div class="card-body p-4"><p class="text-secondary small mb-2">Profit Margin</p><h3 class="fw-bold mb-0">{{ number_format($metrics['profit_margin'], 1) }}%</h3></div></div>
-    </div>
-</div>
-
 <div class="row g-4">
     <div class="col-xl-8">
         <div class="card">
