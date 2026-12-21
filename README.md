@@ -166,7 +166,7 @@ vendor\bin\pint
 
 ## AI Prompt Log
 
-The exact development prompts are retained in the numbered files under [`prompts/`](prompts/).
+The professional, chronological AI development prompts are retained in the numbered files under [`prompts/`](prompts/). Routine confirmations and tool output are excluded.
 
 ## Submission Checklist
 
