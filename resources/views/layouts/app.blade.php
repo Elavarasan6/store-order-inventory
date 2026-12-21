@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Store Billing')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,6 +61,34 @@
         .form-control, .form-select { border-color: #dfe3ea; border-radius: 9px; min-height: 42px; }
         .form-control:focus, .form-select:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
         .mobile-menu { display: none; }
+        .page-heading { margin-bottom: 24px; }
+        .page-heading h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+        .page-heading p { color: var(--muted); margin-bottom: 0; }
+        .surface-toolbar { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+        .search-box { position: relative; max-width: 420px; }
+        .search-box i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #98a2b3; }
+        .search-box .form-control { padding-left: 38px; }
+        .table-card { overflow: hidden; }
+        .table-card table { margin-bottom: 0; }
+        .table-card tbody tr { transition: background .15s ease; }
+        .table-card tbody tr:hover { background: #fafbff; }
+        .table-card tbody td { border-color: #eef0f4; padding: 15px 12px; }
+        .table-card thead th { background: #fafbfc; border-bottom: 1px solid var(--border); padding: 12px; }
+        .product-code { background: #f2f4f7; color: #475467; border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+        .action-menu { display: flex; justify-content: flex-end; gap: 6px; }
+        .icon-action { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border-radius: 8px; }
+        .soft-success { background: #ecfdf3; color: #067647; }
+        .soft-danger { background: #fff1f2; color: #c01048; }
+        .soft-warning { background: #fffaeb; color: #b54708; }
+        .bill-shell { max-width: 920px; margin: 0 auto; }
+        .bill-header { background: linear-gradient(135deg, #1f2937, #111827); color: #fff; border-radius: 16px 16px 0 0; padding: 28px 32px; }
+        .bill-body { padding: 28px 32px; }
+        @media print {
+            .sidebar, .topbar, .no-print { display: none !important; }
+            .main-area { margin: 0; }
+            .content { max-width: none; padding: 0; }
+            .card { box-shadow: none; border: 0; }
+        }
         @media (max-width: 991.98px) {
             .sidebar { transform: translateX(-100%); transition: transform .22s ease; }
             .sidebar.open { transform: translateX(0); }

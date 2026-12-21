@@ -1,19 +1,29 @@
 @extends('layouts.app')
 @section('title', 'Bill ' . $order->order_number)
 @section('content')
-<div class="card">
-    <div class="card-body">
+<div class="bill-shell card no-print-target">
+    <div class="bill-header d-flex justify-content-between align-items-start">
+        <div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="brand-mark" style="width:44px;height:44px"><i class="bi bi-bag-check-fill"></i></span>
+                <div><div class="fw-bold fs-5">RetailPro</div><div class="small text-white-50">Store Invoice</div></div>
+            </div>
+            <div class="small text-white-50">Order {{ $order->order_number }}</div>
+        </div>
+        <button class="btn btn-light no-print" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Bill</button>
+    </div>
+    <div class="bill-body">
         <div class="d-flex justify-content-between align-items-start mb-4">
             <div>
-                <h1 class="h3">Store Bill</h1>
-                <div><strong>Order:</strong> {{ $order->order_number }}</div>
-                <div><strong>Date:</strong> {{ $order->created_at->format('Y-m-d H:i') }}</div>
+                <div class="text-secondary small fw-bold text-uppercase mb-1">Bill To</div>
+                <div class="fw-bold fs-5">{{ $order->customer->name }}</div>
+                <div class="text-secondary">{{ $order->customer->email }}</div>
             </div>
-            <button class="btn btn-outline-secondary" onclick="window.print()">Print Bill</button>
-        </div>
-        <div class="mb-4">
-            <strong>Customer:</strong> {{ $order->customer->name }}<br>
-            <strong>Email:</strong> {{ $order->customer->email }}
+            <div class="text-end">
+                <div class="text-secondary small fw-bold text-uppercase mb-1">Invoice Date</div>
+                <div class="fw-bold">{{ $order->created_at->format('d M Y') }}</div>
+                <div class="text-secondary small">{{ $order->created_at->format('h:i A') }}</div>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="table table-bordered">

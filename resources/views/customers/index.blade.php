@@ -3,36 +3,44 @@
 @section('title', 'Customers')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Customers</h1>
-    <a class="btn btn-primary" href="{{ route('customers.create') }}">Add Customer</a>
+<div class="page-heading d-flex flex-column flex-md-row justify-content-between align-md-items-end gap-3">
+    <div>
+        <p class="text-uppercase text-primary fw-bold small mb-1">Directory</p>
+        <h1 class="mb-1">Customers</h1>
+        <p>Manage customer profiles and order history.</p>
+    </div>
+    <a class="btn btn-primary px-4 py-2" href="{{ route('customers.create') }}"><i class="bi bi-person-plus me-2"></i>Add Customer</a>
 </div>
-<div class="card">
-    <div class="card-body">
-        <form class="row g-2 mb-3" method="GET" action="{{ route('customers.index') }}">
-            <div class="col-md-10">
-                <input type="search" class="form-control" name="search" value="{{ $search }}" placeholder="Search name or email">
-            </div>
-            <div class="col-md-2 d-grid">
-                <button class="btn btn-outline-secondary">Search</button>
-            </div>
+<div class="card table-card">
+    <div class="surface-toolbar">
+        <form class="search-box flex-grow-1" method="GET" action="{{ route('customers.index') }}">
+            <i class="bi bi-search"></i>
+            <input type="search" class="form-control" name="search" value="{{ $search }}" placeholder="Search customers by name or email">
         </form>
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead><tr><th>Name</th><th>Email</th><th class="text-end">Actions</th></tr></thead>
+    </div>
+    <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th class="ps-4">Customer</th><th>Email</th><th class="pe-4 text-end">Actions</th></tr></thead>
                 <tbody>
                 @forelse ($customers as $customer)
                     <tr>
-                        <td>{{ $customer->name }}</td>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="rounded-circle soft-success d-grid place-items-center fw-bold" style="width:38px;height:38px">{{ strtoupper(substr($customer->name,0,1)) }}</span>
+                                <div class="fw-bold">{{ $customer->name }}</div>
+                            </div>
+                        </td>
                         <td>{{ $customer->email }}</td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ route('customers.show', $customer) }}">View</a>
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('customers.edit', $customer) }}">Edit</a>
-                            <form class="d-inline" method="POST" action="{{ route('customers.destroy', $customer) }}">
+                        <td class="pe-4 text-end">
+                            <div class="action-menu">
+                            <a class="btn btn-light icon-action" title="View" href="{{ route('customers.show', $customer) }}"><i class="bi bi-eye"></i></a>
+                            <a class="btn btn-light icon-action" title="Edit" href="{{ route('customers.edit', $customer) }}"><i class="bi bi-pencil"></i></a>
+                            <form method="POST" action="{{ route('customers.destroy', $customer) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                <button class="btn btn-light icon-action text-danger" title="Delete"><i class="bi bi-trash3"></i></button>
                             </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -43,5 +51,4 @@
         </div>
         {{ $customers->links() }}
     </div>
-</div>
 @endsection

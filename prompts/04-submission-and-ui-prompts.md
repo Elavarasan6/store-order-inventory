@@ -48,6 +48,22 @@ Redesign the application with a modern homepage/dashboard, professional fixed si
 - Keep the interface responsive and usable on mobile.
 - Do not disturb the existing order business logic.
 
+## Prompt 4.3.1 - Favicon and Final UI Polish
+
+**Role**
+
+Act as a frontend design developer.
+
+**Task**
+
+Add a branded favicon and improve the product, customer, order, and invoice screens with modern tables, search controls, action icons, status badges, consistent spacing, and polished bill presentation.
+
+**Constraints**
+
+- Preserve Laravel Blade and Bootstrap 5.
+- Keep all existing routes and CRUD behavior unchanged.
+- Compile and verify every main UI route.
+
 ## Prompt 4.4 - Testing and Submission
 
 **Role**
