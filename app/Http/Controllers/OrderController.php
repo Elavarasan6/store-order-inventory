@@ -53,6 +53,7 @@ class OrderController extends Controller
         $products = Product::where('stock_quantity', '>', 0)
             ->orderBy('name')
             ->get();
+        $customers = Customer::orderBy('name')->get(['id', 'name', 'email']);
 
         $lowStock = Product::where(
             'stock_quantity',
@@ -70,7 +71,7 @@ class OrderController extends Controller
             ];
         })->values();
 
-        return view('dashboard.index', compact('products', 'lowStock', 'productData'));
+        return view('dashboard.index', compact('products', 'lowStock', 'productData', 'customers'));
     }
 
     /**

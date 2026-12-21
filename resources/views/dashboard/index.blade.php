@@ -17,6 +17,17 @@
                     @csrf
                     <h2 class="h6 fw-bold mb-3">Customer</h2>
                     <div class="row g-3 mb-4">
+                        <div class="col-md-12">
+                            <label class="form-label small text-secondary mb-1">Existing Customer</label>
+                            <select id="customerSelect" class="form-select">
+                                <option value="">Select an existing customer or enter a new customer</option>
+                                @foreach ($customers as $customer)
+                                    <option value="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}">
+                                        {{ $customer->name }} — {{ $customer->email }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="col-md-6">
                             <label class="form-label small text-secondary mb-1">Email</label>
                             <input type="email" name="customer[email]" id="customerEmail" class="form-control" value="{{ old('customer.email') }}" placeholder="e.g. thomas@example.com" required>
@@ -85,6 +96,11 @@
                         </div>
                     </div>
                 </form>
+                <datalist id="productChoices">
+                    @foreach ($productData as $product)
+                        <option value="{{ $product['name'] }}">{{ $product['stock'] }} units available</option>
+                    @endforeach
+                </datalist>
         </div>
     </div>
 </div>
@@ -93,6 +109,9 @@
 @push('scripts')
 <script>
 const products = @json($productData);
+const customerSelect = document.getElementById('customerSelect');
+const customerEmail = document.getElementById('customerEmail');
+const customerName = document.getElementById('customerName');
 
 const rows = document.getElementById('itemRows');
 let rowIndex = 0;
@@ -106,17 +125,16 @@ function addRow() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
         <td>
-            <select name="items[${index}][product_id]" class="form-select product-select" required>
-                <option value="">Select product</option>
-                ${products.map(product => `<option value="${product.id}">${product.name} (${product.stock} left)</option>`).join('')}
-            </select>
+            <input type="text" list="productChoices" class="form-control product-search" placeholder="Type or choose a product" autocomplete="off" required>
+            <input type="hidden" name="items[${index}][product_id]" class="product-id">
         </td>
         <td><input type="number" name="items[${index}][quantity]" class="form-control quantity-input" min="1" value="1" required></td>
         <td class="unit-price">-</td>
         <td class="line-total">₹0.00</td>
         <td><button type="button" class="btn btn-light icon-action text-danger remove-row" title="Remove"><i class="bi bi-x-lg"></i></button></td>`;
     rows.appendChild(tr);
-    tr.querySelector('.product-select').addEventListener('change', updateTotals);
+    tr.querySelector('.product-search').addEventListener('input', updateTotals);
+    tr.querySelector('.product-search').addEventListener('change', updateTotals);
     tr.querySelector('.quantity-input').addEventListener('input', updateTotals);
     tr.querySelector('.remove-row').addEventListener('click', () => {
         tr.remove();
@@ -129,15 +147,22 @@ function updateTotals() {
     let taxTotal = 0;
 
     rows.querySelectorAll('tr').forEach(row => {
-        const select = row.querySelector('.product-select');
+        const search = row.querySelector('.product-search');
+        const productId = row.querySelector('.product-id');
         const quantity = Math.max(0, parseInt(row.querySelector('.quantity-input').value || '0', 10));
-        const product = products.find(item => String(item.id) === select.value);
+        const typedName = search.value.trim().toLowerCase();
+        const product = products.find(item => item.name.toLowerCase() === typedName);
 
         if (!product) {
+            productId.value = '';
+            search.setCustomValidity('Please choose a product from the list.');
             row.querySelector('.unit-price').textContent = '-';
             row.querySelector('.line-total').textContent = money(0);
             return;
         }
+
+        search.setCustomValidity('');
+        productId.value = String(product.id);
 
         const lineSubtotal = product.price * quantity;
         const lineTax = lineSubtotal * product.tax / 100;
@@ -182,7 +207,19 @@ function updateTotals() {
 
 document.getElementById('addRow').addEventListener('click', addRow);
 document.getElementById('amountPaid').addEventListener('input', updateTotals);
-document.getElementById('customerEmail').addEventListener('blur', async event => {
+customerSelect.addEventListener('change', () => {
+    const option = customerSelect.options[customerSelect.selectedIndex];
+    if (!option || !option.value) {
+        customerEmail.value = '';
+        customerName.value = '';
+        return;
+    }
+
+    customerEmail.value = option.dataset.email;
+    customerName.value = option.dataset.name;
+});
+
+customerEmail.addEventListener('blur', async event => {
     const email = event.target.value.trim();
     if (!email) return;
 

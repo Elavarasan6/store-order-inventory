@@ -12,6 +12,14 @@ class StoreOrderTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_billing_page_has_customer_and_product_select_controls(): void
+    {
+        $this->get('/billing')
+            ->assertOk()
+            ->assertSee('customerSelect')
+            ->assertSee('productChoices');
+    }
+
     private function product(array $attributes = []): Product
     {
         return Product::create(array_merge([

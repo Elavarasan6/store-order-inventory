@@ -91,6 +91,24 @@ Match the provided Store Billing — New Order wireframe: compact customer field
 - Preserve modern application navigation.
 - Keep tax and totals calculated by the Laravel backend.
 
+## Prompt 4.3.4 - Customer and Product Search Controls
+
+**Role**
+
+Act as a billing form UX developer.
+
+**Task**
+
+Add an existing-customer dropdown to the billing customer section. Selecting a customer must populate email and name fields, while manually entered customer details must remain available for new customers.
+
+Convert product rows to type-and-select controls. Users should be able to type a product name or choose it from a datalist, while the submitted form continues to send the real product ID and quantity.
+
+**Constraints**
+
+- Preserve server-side product lookup and stock validation.
+- Do not trust displayed product names or browser totals.
+- Keep old and new customer flows functional.
+
 ## Prompt 4.4 - Testing and Submission
 
 **Role**
