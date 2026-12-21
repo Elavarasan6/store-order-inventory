@@ -3,6 +3,13 @@
 @section('title', 'Store Billing')
 
 @section('content')
+<div class="d-flex flex-column flex-md-row justify-content-between align-md-items-center mb-4 gap-3">
+    <div>
+        <p class="text-uppercase text-primary fw-bold small mb-1">Point of sale</p>
+        <h1 class="h3 fw-bold mb-1">Create a new bill</h1>
+        <p class="text-secondary mb-0">Select a customer and add products to generate an invoice.</p>
+    </div>
+</div>
 <div class="row g-4">
     <div class="col-lg-9">
         <div class="card">

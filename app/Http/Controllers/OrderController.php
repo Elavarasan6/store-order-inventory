@@ -13,6 +13,30 @@ class OrderController extends Controller
 {
     public function __construct(private readonly OrderService $orders) {}
 
+    public function home(): View
+    {
+        $metrics = [
+            'products' => Product::count(),
+            'customers' => \App\Models\Customer::count(),
+            'orders' => Order::count(),
+            'low_stock' => Product::where(
+                'stock_quantity',
+                '<',
+                (int) config('inventory.low_stock_threshold', 10),
+            )->count(),
+        ];
+
+        $lowStock = Product::where(
+            'stock_quantity',
+            '<',
+            (int) config('inventory.low_stock_threshold', 10),
+        )->orderBy('stock_quantity')->limit(5)->get();
+
+        $recentOrders = Order::with('customer')->latest()->limit(6)->get();
+
+        return view('dashboard.home', compact('metrics', 'lowStock', 'recentOrders'));
+    }
+
     public function index(): View
     {
         $orders = Order::with('customer')->latest()->paginate(10);

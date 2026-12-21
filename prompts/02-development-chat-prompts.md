@@ -47,3 +47,4 @@ If you have any concerns or need clarification, please reach out to us via email
 **[www.mallow-tech.co](http://www.mallow-tech.com/)
 
 PHP_Developer_Mini_Task_V1.1.pdf attachment`
+13. `but its lok very simpelk right make thse better ui and homepage ethavuthu vai then dashbaoird la naviagtion liek remba modern ah vai`

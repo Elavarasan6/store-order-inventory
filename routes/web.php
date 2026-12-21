@@ -6,8 +6,11 @@ use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return app(OrderController::class)->dashboard();
-});
+    return app(OrderController::class)->home();
+})->name('dashboard');
+
+Route::get('/dashboard', [OrderController::class, 'home'])->name('dashboard');
+Route::get('/billing', [OrderController::class, 'dashboard'])->name('billing');
 
 Route::resource('products', ProductController::class);
 
