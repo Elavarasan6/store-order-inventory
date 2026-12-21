@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateOrderRequest;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\OrderService;
@@ -17,7 +18,7 @@ class OrderController extends Controller
     {
         $metrics = [
             'products' => Product::count(),
-            'customers' => \App\Models\Customer::count(),
+            'customers' => Customer::count(),
             'orders' => Order::count(),
             'low_stock' => Product::where(
                 'stock_quantity',

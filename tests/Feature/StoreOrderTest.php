@@ -127,6 +127,21 @@ class StoreOrderTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_it_rejects_amount_paid_below_the_grand_total(): void
+    {
+        $product = $this->product(['price' => '50.00', 'tax_percentage' => '5.00']);
+
+        $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'amount_paid' => '100.00',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('amount_paid');
+
+        $this->assertSame(10, $product->fresh()->stock_quantity);
+    }
+
     public function test_it_retrieves_customer_order_history(): void
     {
         $product = $this->product();

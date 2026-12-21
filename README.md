@@ -163,6 +163,9 @@ vendor\bin\pint
 - Stock and order items are committed atomically.
 - Confirmation emails are simulated by logging order details to Laravel's log.
 - Bootstrap and Blade keep the interface framework-independent and easy to demonstrate.
+- `amount_paid` is optional. When supplied, it must cover the grand total.
+- `balance` represents change to return and is zero when no overpayment exists.
+- Generated bills show invoice number, date, customer, itemized lines, totals, payment, and change in print-friendly format.
 
 ## AI Prompt Log
 

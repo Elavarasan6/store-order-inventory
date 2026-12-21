@@ -88,6 +88,11 @@
             .main-area { margin: 0; }
             .content { max-width: none; padding: 0; }
             .card { box-shadow: none; border: 0; }
+            body { background: #fff !important; }
+            .bill-shell { max-width: none !important; border: 0 !important; border-radius: 0 !important; }
+            .bill-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .table { font-size: 12px; }
+            .bill-footer { page-break-inside: avoid; }
         }
         @media (max-width: 991.98px) {
             .sidebar { transform: translateX(-100%); transition: transform .22s ease; }

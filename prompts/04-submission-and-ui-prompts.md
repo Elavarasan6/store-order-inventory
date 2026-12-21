@@ -64,6 +64,18 @@ Add a branded favicon and improve the product, customer, order, and invoice scre
 - Keep all existing routes and CRUD behavior unchanged.
 - Compile and verify every main UI route.
 
+## Prompt 4.3.2 - Invoice and Payment Behavior
+
+**Role**
+
+Act as a billing and print-layout developer.
+
+**Task**
+
+Improve the generated invoice and payment fields. Provide a print-friendly professional invoice with invoice number, date, customer, itemized product lines, subtotal, tax, grand total, amount paid, and change to return.
+
+Make amount paid optional. When entered, require it to be at least the grand total. Display payment shortages in the billing screen and reject underpayment through the server.
+
 ## Prompt 4.4 - Testing and Submission
 
 **Role**

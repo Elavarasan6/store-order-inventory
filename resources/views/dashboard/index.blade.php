@@ -53,9 +53,10 @@
                                 <tr><th>Grand Total</th><td class="text-end fw-bold" id="grandTotal">₹0.00</td></tr>
                                 <tr>
                                     <th><label for="amountPaid" class="mb-0">Amount Paid</label></th>
-                                    <td><input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}"></td>
+                                    <td><input type="number" name="amount_paid" id="amountPaid" class="form-control" min="0" step="0.01" value="{{ old('amount_paid') }}" placeholder="Optional"></td>
                                 </tr>
-                                <tr><th>Balance</th><td class="text-end" id="balance">₹0.00</td></tr>
+                                <tr><th>Change to Return</th><td class="text-end" id="balance">₹0.00</td></tr>
+                                <tr><td colspan="2" class="text-end small text-secondary" id="paymentStatus">Leave blank if payment will be recorded later.</td></tr>
                             </table>
                         </div>
                     </div>
@@ -159,7 +160,28 @@ function updateTotals() {
     document.getElementById('grandTotal').textContent = money(grandTotal);
 
     const paid = parseFloat(document.getElementById('amountPaid').value || '0');
-    document.getElementById('balance').textContent = money(Math.max(paid - grandTotal, 0));
+    const amountPaidInput = document.getElementById('amountPaid');
+    const paymentStatus = document.getElementById('paymentStatus');
+
+    amountPaidInput.min = grandTotal > 0 ? grandTotal.toFixed(2) : '0';
+
+    if (paid === 0) {
+        document.getElementById('balance').textContent = 'Not recorded';
+        paymentStatus.textContent = 'Leave blank if payment will be recorded later.';
+        paymentStatus.className = 'text-end small text-secondary';
+        amountPaidInput.setCustomValidity('');
+    } else if (paid < grandTotal) {
+        const shortage = grandTotal - paid;
+        document.getElementById('balance').textContent = '₹0.00';
+        paymentStatus.textContent = `Payment shortage: ${money(shortage)}`;
+        paymentStatus.className = 'text-end small text-danger';
+        amountPaidInput.setCustomValidity(`Amount paid must be at least ${money(grandTotal)}.`);
+    } else {
+        document.getElementById('balance').textContent = money(paid - grandTotal);
+        paymentStatus.textContent = 'Payment amount is sufficient.';
+        paymentStatus.className = 'text-end small text-success';
+        amountPaidInput.setCustomValidity('');
+    }
 }
 
 document.getElementById('addRow').addEventListener('click', addRow);

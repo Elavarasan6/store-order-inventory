@@ -75,7 +75,16 @@ class OrderService
             $amountPaidCents = isset($data['amount_paid'])
                 ? (int) round(((float) $data['amount_paid']) * 100)
                 : 0;
-            $balanceCents = max($amountPaidCents - $grandTotalCents, 0);
+
+            if ($amountPaidCents > 0 && $amountPaidCents < $grandTotalCents) {
+                throw ValidationException::withMessages([
+                    'amount_paid' => 'Amount paid must be at least the grand total of '.$this->centsToDecimal($grandTotalCents).'.',
+                ]);
+            }
+
+            $balanceCents = $amountPaidCents > 0
+                ? $amountPaidCents - $grandTotalCents
+                : 0;
 
             $order = Order::create([
                 'customer_id' => $customer->id,
