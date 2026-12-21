@@ -167,3 +167,15 @@ vendor\bin\pint
 ## AI Prompt Log
 
 The exact development prompts are retained in the numbered files under [`prompts/`](prompts/).
+
+## Submission Checklist
+
+- [x] Public GitHub repository
+- [x] Laravel application and README
+- [x] Product, customer, order, API, queue, and low-stock functionality
+- [x] PHPUnit unit and feature tests
+- [x] Prompt log in `prompts/`
+- [ ] 5-10 minute narrated application walkthrough recording
+- [ ] Public recording link submitted to the HR email
+
+Repository visibility should follow the HR email instruction: public access. The earlier PDF wording about private/shared access is superseded for submission by the explicit public-access requirement in the email.
