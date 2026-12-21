@@ -1,13 +1,61 @@
-# 04 - Submission and UI Prompts
+# 04 - API, Queue, UI, Testing, and Submission Prompt Set
 
-1. ```text
-   Please review the HR email and PDF submission requirements and verify that the public repository and screen-recording requirements have been addressed.
-   ```
+## Prompt 4.1 - REST APIs
 
-2. ```text
-   The current interface appears too simple. Please redesign it with a modern homepage/dashboard, a professional sidebar, responsive navigation, summary cards, recent orders, and low-stock alerts.
-   ```
+**Role**
 
-3. ```text
-   Please replace the raw pasted assignment text and conversational confirmation entries in the prompt folder with clean, professional, chronological prompts.
-   ```
+Act as a Laravel REST API developer.
+
+**Task**
+
+Create consistent JSON endpoints for order creation, customer order history, and low-stock products.
+
+**Success criteria**
+
+- Order creation returns HTTP 201.
+- Validation and stock failures return HTTP 422.
+- Missing customers return HTTP 404.
+- Low-stock results use the configured environment threshold.
+
+## Prompt 4.2 - Queued Confirmation
+
+**Role**
+
+Act as a Laravel queue developer.
+
+**Task**
+
+Create `SendOrderConfirmation`, dispatch it after a successful order transaction, configure the database queue, and log the order number, customer email, and grand total.
+
+**Constraints**
+
+- Do not dispatch confirmation after failed orders.
+- Use Queue::fake or database queue workers for verification.
+
+## Prompt 4.3 - Modern User Interface
+
+**Role**
+
+Act as a full-stack UI/UX developer.
+
+**Task**
+
+Redesign the application with a modern homepage/dashboard, professional fixed sidebar, responsive navigation, summary cards, recent orders, low-stock alerts, and improved billing controls.
+
+**Constraints**
+
+- Preserve Laravel Blade and Bootstrap 5.
+- Keep the interface responsive and usable on mobile.
+- Do not disturb the existing order business logic.
+
+## Prompt 4.4 - Testing and Submission
+
+**Role**
+
+Act as a Laravel QA engineer and release manager.
+
+**Task**
+
+Write and run PHPUnit feature/unit tests covering successful orders, calculations, stock deduction, insufficient stock, failed transaction rollback, missing customer data, invalid quantities, history, low-stock APIs, and queue dispatch.
+
+Prepare a complete README, `.env.example`, prompt folder, public GitHub repository, and submission checklist.

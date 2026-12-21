@@ -1,13 +1,46 @@
-# 03 - Application Verification Prompts
+# 03 - Application Implementation Prompt Set
 
-1. ```text
-   Please verify how to start and access the Laravel application on this local Windows environment.
-   ```
+## Prompt 3.1 - Product Management
 
-2. ```text
-   Please resolve the local application access issue and confirm that the dashboard is reachable.
-   ```
+**Role**
 
-3. ```text
-   Please verify the application after it is running and confirm that product, customer, order, and API functionality works.
-   ```
+Act as a senior full-stack Laravel developer.
+
+**Task**
+
+Implement product CRUD, pagination, name/code search, unique code validation, non-negative stock validation, and responsive Blade views.
+
+**Output**
+
+Provide complete controller, form-request, route, and Blade changes.
+
+## Prompt 3.2 - Customer Management
+
+**Role**
+
+Act as a Laravel API and Blade developer.
+
+**Task**
+
+Implement customer CRUD, email uniqueness, customer search, customer details, order history, and email lookup for billing.
+
+**Validation**
+
+Return clear validation messages and HTTP 404 for a missing customer lookup.
+
+## Prompt 3.3 - Order and Billing Engine
+
+**Role**
+
+Act as a Laravel software architect responsible for transactional business logic.
+
+**Task**
+
+Implement dynamic billing, customer find/create behavior, server-side tax calculations, order items, stock deduction, and a printable generated bill.
+
+**Constraints**
+
+- Never trust browser totals or prices.
+- Use integer cents or an equally reliable decimal rounding strategy.
+- Use database transactions and `lockForUpdate()`.
+- Reject zero, negative, duplicate, missing, or insufficient quantities.

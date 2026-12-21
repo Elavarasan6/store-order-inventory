@@ -1,43 +1,72 @@
-# 02 - Stepwise Development Prompts
+# 02 - Stepwise Development Prompt Set
 
-The following prompts describe the project requests in chronological, professional language. Routine UI confirmations and tool output were not included.
+## Prompt 2.1 - Environment Inspection
 
-1. ```text
-   Please begin with STEP 1 and inspect the local PHP, Composer, Node.js, npm, MySQL, and Git environment.
-   ```
+**Role**
 
-2. ```text
-   Please proceed with STEP 2: install any missing prerequisites, create the Laravel project, configure MariaDB, and verify that the application runs locally.
-   ```
+Act as a senior Laravel developer and local environment specialist.
 
-3. ```text
-   Please proceed with STEP 3: create normalized database migrations and relationships for products, customers, orders, and order items.
-   ```
+**Task**
 
-4. ```text
-   Please proceed with STEP 4: create Eloquent models, relationships, factories, and seeders with sample products and customers.
-   ```
+Inspect PHP, Composer, Node.js, npm, MySQL/MariaDB, and Git. Report the exact versions and identify missing prerequisites.
 
-5. ```text
-   Please proceed with STEP 5: implement product CRUD, search, validation, and Blade views.
-   ```
+**Constraints**
 
-6. ```text
-   Please proceed with STEP 6: implement customer CRUD, customer search, order-history details, and email lookup.
-   ```
+- Do not begin implementation before the environment is verified.
+- Do not assume that a failed or missing command is installed.
+- Report exact terminal errors.
 
-7. ```text
-   Please proceed with STEP 7: implement order creation, server-side subtotal and tax calculations, stock validation, and generated bills.
-   ```
+## Prompt 2.2 - Laravel Project Setup
 
-8. ```text
-   Please proceed with STEP 8 and STEP 9: harden stock concurrency using transactions and row locks, then implement the REST APIs for order creation, customer history, and low-stock products.
-   ```
+**Role**
 
-9. ```text
-   Please proceed with STEP 10: implement the queued order-confirmation job and database queue configuration.
-   ```
+Act as a Laravel architect.
 
-10. ```text
-    Please complete the remaining implementation: modernize the user interface, run all PHPUnit tests, fix failures, create documentation, and prepare the project for GitHub submission.
-    ```
+**Task**
+
+Create the Laravel project, configure the database connection, generate the application key, run migrations, start the development server, and verify an HTTP 200 response.
+
+**Constraints**
+
+- Use Laravel 13 or another Laravel version compatible with the installed PHP version.
+- Configure MariaDB/MySQL through environment variables.
+- Do not proceed until database connectivity is verified.
+
+## Prompt 2.3 - Database Schema
+
+**Role**
+
+Act as a database architect.
+
+**Task**
+
+Create normalized migrations and relationships for products, customers, orders, and order items.
+
+**Required fields**
+
+- Products: name, unique code, decimal price, tax percentage, stock quantity.
+- Customers: name, unique email.
+- Orders: customer, unique order number, subtotal, tax amount, grand total, payment fields.
+- Order items: order, product, quantity, snapshot price, snapshot tax, subtotal, tax, and total.
+
+**Constraints**
+
+- Use decimal columns for monetary values.
+- Use appropriate foreign keys and indexes.
+- Store snapshots to preserve historical bill accuracy.
+
+## Prompt 2.4 - Models and Seed Data
+
+**Role**
+
+Act as a Laravel application developer.
+
+**Task**
+
+Create Eloquent models, relationships, factories, and seeders. Seed at least ten products and five customers, including low-stock products.
+
+**Constraints**
+
+- Follow Laravel naming conventions.
+- Use factories and seeders rather than fake business logic.
+- Provide a repeatable single seeding command.
