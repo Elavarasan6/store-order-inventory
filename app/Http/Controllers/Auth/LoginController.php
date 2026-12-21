@@ -30,7 +30,11 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        $destination = Auth::user()?->isAdmin()
+            ? route('admin.dashboard')
+            : route('counter.dashboard');
+
+        return redirect()->intended($destination);
     }
 
     public function destroy(Request $request): RedirectResponse

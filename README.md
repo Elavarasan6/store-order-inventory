@@ -94,7 +94,7 @@ The web application requires login. Demo accounts created by `php artisan db:see
 | Admin | `admin@retailpro.local` | `Admin@123` |
 | Counter | `counter@retailpro.local` | `Counter@123` |
 
-Only administrators can cancel orders and restore stock. Counter users can create orders and view reports.
+Administrators and counters can operate all retail, inventory, order, customer, profit, export, and cancellation features. Employee account creation is restricted to administrators.
 
 The queue worker is required to process confirmation jobs:
 

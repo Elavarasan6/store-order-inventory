@@ -117,9 +117,21 @@ Act as a Laravel security and concurrency engineer.
 
 **Task**
 
-Add session authentication with Admin and Counter roles. Protect web routes, provide login/logout UI, seed demo accounts, and restrict order cancellation to administrators.
+Add session authentication with Admin and Counter roles. Protect web routes, provide login/logout UI, seed demo accounts, and keep operational actions available to both roles.
 
 Add concurrency coverage proving competing orders against one inventory unit cannot oversell. Continue using database transactions and `lockForUpdate()` for all stock deductions.
+
+## Prompt 4.8 - Owner and Counter Operational Access
+
+**Role**
+
+Act as a Laravel role and portal developer.
+
+**Task**
+
+Allow both Owner/Admin and Counter users to access billing, products, customers, orders, stock ledger, profit dashboards, PDF invoices, CSV exports, and cancellation.
+
+Restrict employee account creation and employee management to Owner/Admin only.
 
 ## Prompt 4.5 - Payment, Stock Ledger, PDF, CSV, and Cancellation
 

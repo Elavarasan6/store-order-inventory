@@ -14,6 +14,7 @@ class Product extends Model
         'name',
         'code',
         'price',
+        'purchase_price',
         'tax_percentage',
         'stock_quantity',
     ];
@@ -22,6 +23,7 @@ class Product extends Model
     {
         return [
             'price' => 'decimal:2',
+            'purchase_price' => 'decimal:2',
             'tax_percentage' => 'decimal:2',
             'stock_quantity' => 'integer',
         ];

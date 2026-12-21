@@ -35,7 +35,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_counter_cannot_cancel_orders(): void
+    public function test_counter_can_cancel_orders_and_use_operational_screens(): void
     {
         $counter = User::factory()->create(['role' => 'counter']);
         $product = Product::create([
@@ -53,6 +53,35 @@ class AuthenticationTest extends TestCase
         $orderId = $created->json('data.id');
 
         $this->actingAs($counter)->post("/orders/{$orderId}/cancel")
+            ->assertRedirect();
+
+        $this->actingAs($counter)->get('/products')->assertOk();
+        $this->actingAs($counter)->get('/customers')->assertOk();
+        $this->actingAs($counter)->get('/stock-movements')->assertOk();
+    }
+
+    public function test_admin_can_open_owner_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('Business overview')
+            ->assertSee('Gross Profit');
+    }
+
+    public function test_counter_can_open_employee_dashboard_but_not_admin_pages(): void
+    {
+        $counter = User::factory()->create(['role' => 'counter']);
+
+        $this->actingAs($counter)
+            ->get('/counter/dashboard')
+            ->assertOk()
+            ->assertSee('Employee workspace');
+
+        $this->actingAs($counter)
+            ->get('/employees')
             ->assertForbidden();
     }
 }

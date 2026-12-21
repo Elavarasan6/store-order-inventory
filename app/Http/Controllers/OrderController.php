@@ -20,6 +20,10 @@ class OrderController extends Controller
 
     public function home(): View
     {
+        if (auth()->user()?->role !== 'admin') {
+            return $this->counterDashboard();
+        }
+
         $metrics = [
             'products' => Product::count(),
             'customers' => Customer::count(),
@@ -39,12 +43,81 @@ class OrderController extends Controller
 
         $recentOrders = Order::with('customer')->latest()->limit(6)->get();
 
-        return view('dashboard.home', compact('metrics', 'lowStock', 'recentOrders'));
+        $completedOrders = Order::with('items')
+            ->where('status', 'completed')
+            ->get();
+
+        $grossRevenue = $completedOrders->sum(fn (Order $order) => (float) $order->subtotal);
+        $costOfGoods = $completedOrders->sum(
+            fn (Order $order) => $order->items->sum(
+                fn ($item) => (float) $item->purchase_price * (int) $item->quantity,
+            ),
+        );
+        $grossProfit = $grossRevenue - $costOfGoods;
+        $profitMargin = $grossRevenue > 0
+            ? ($grossProfit / $grossRevenue) * 100
+            : 0;
+
+        $metrics['gross_revenue'] = $grossRevenue;
+        $metrics['gross_profit'] = $grossProfit;
+        $metrics['profit_margin'] = $profitMargin;
+
+        return view('dashboard.admin', compact('metrics', 'lowStock', 'recentOrders'));
+    }
+
+    public function counterDashboard(): View
+    {
+        $today = now()->toDateString();
+        $completedOrders = Order::with('items')
+            ->where('status', 'completed')
+            ->get();
+
+        $grossRevenue = $completedOrders->sum(fn (Order $order) => (float) $order->subtotal);
+        $costOfGoods = $completedOrders->sum(
+            fn (Order $order) => $order->items->sum(
+                fn ($item) => (float) $item->purchase_price * (int) $item->quantity,
+            ),
+        );
+        $grossProfit = $grossRevenue - $costOfGoods;
+        $profitMargin = $grossRevenue > 0 ? ($grossProfit / $grossRevenue) * 100 : 0;
+
+        $metrics = [
+            'today_orders' => Order::whereDate('created_at', $today)
+                ->count(),
+            'today_sales' => (float) Order::whereDate('created_at', $today)
+                ->whereDate('created_at', $today)
+                ->where('status', 'completed')
+                ->sum('grand_total'),
+            'gross_revenue' => $grossRevenue,
+            'gross_profit' => $grossProfit,
+            'profit_margin' => $profitMargin,
+            'products' => Product::count(),
+            'customers' => Customer::count(),
+            'low_stock' => Product::where(
+                'stock_quantity',
+                '<',
+                (int) config('inventory.low_stock.threshold', 10),
+            )->count(),
+        ];
+
+        $recentOrders = Order::with('customer')
+            ->latest()
+            ->limit(8)
+            ->get();
+
+        $lowStock = Product::where(
+            'stock_quantity',
+            '<',
+            (int) config('inventory.low_stock_threshold', 10),
+        )->orderBy('stock_quantity')->limit(5)->get();
+
+        return view('dashboard.counter', compact('metrics', 'recentOrders', 'lowStock'));
     }
 
     public function index(): View
     {
-        $orders = Order::with('customer')->latest()->paginate(10);
+        $query = Order::with('customer')->latest();
+        $orders = $query->paginate(10);
 
         return view('orders.index', compact('orders'));
     }

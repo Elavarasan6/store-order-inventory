@@ -15,6 +15,7 @@ class OrderItem extends Model
         'product_id',
         'quantity',
         'unit_price',
+        'purchase_price',
         'tax_percentage',
         'subtotal',
         'tax_amount',
@@ -26,6 +27,7 @@ class OrderItem extends Model
         return [
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
+            'purchase_price' => 'decimal:2',
             'tax_percentage' => 'decimal:2',
             'subtotal' => 'decimal:2',
             'tax_amount' => 'decimal:2',

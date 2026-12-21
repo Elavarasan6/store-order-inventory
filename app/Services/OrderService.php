@@ -89,6 +89,7 @@ class OrderService
 
             $order = Order::create([
                 'customer_id' => $customer->id,
+                'created_by' => auth()->id(),
                 'order_number' => 'ORD-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
                 'subtotal' => $this->centsToDecimal($subtotalCents),
                 'tax_amount' => $this->centsToDecimal($taxCents),
@@ -116,6 +117,9 @@ class OrderService
                     'product_id' => $product->id,
                     'quantity' => $quantity,
                     'unit_price' => $this->centsToDecimal($unitPriceCents),
+                    'purchase_price' => $this->centsToDecimal(
+                        (int) round(((float) $product->purchase_price) * 100),
+                    ),
                     'tax_percentage' => $product->tax_percentage,
                     'subtotal' => $this->centsToDecimal($lineSubtotalCents),
                     'tax_amount' => $this->centsToDecimal($lineTaxCents),

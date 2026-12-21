@@ -27,6 +27,7 @@
                         <th class="ps-4">Product</th>
                         <th>Code</th>
                         <th>Price</th>
+                        <th>Cost</th>
                         <th>Tax</th>
                         <th>Stock</th>
                         <th class="pe-4 text-end">Actions</th>
@@ -43,6 +44,7 @@
                             </td>
                             <td><span class="product-code">{{ $product->code }}</span></td>
                             <td class="fw-bold">₹{{ number_format((float) $product->price, 2) }}</td>
+                            <td>₹{{ number_format((float) $product->purchase_price, 2) }}</td>
                             <td>{{ number_format((float) $product->tax_percentage, 2) }}%</td>
                             <td>
                                 @if ($product->stock_quantity < 10)
@@ -63,7 +65,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">No products found.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">No products found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

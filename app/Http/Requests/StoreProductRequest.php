@@ -23,6 +23,7 @@ class StoreProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', 'unique:products,code'],
             'price' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
+            'purchase_price' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
             'tax_percentage' => ['required', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
         ];
