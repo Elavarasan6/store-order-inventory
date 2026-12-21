@@ -10,7 +10,16 @@
             </div>
             <div class="small text-white-50">Contact-free retail billing</div>
         </div>
-        <button class="btn btn-light no-print" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Bill</button>
+        <div class="d-flex gap-2 no-print">
+            <a class="btn btn-light" href="{{ route('orders.pdf', $order) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF</a>
+            <button class="btn btn-light" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Bill</button>
+            @if ($order->status !== 'cancelled')
+                <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Cancel this order and restore all stock?')">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-2"></i>Cancel Order</button>
+                </form>
+            @endif
+        </div>
     </div>
     <div class="bill-body">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start mb-4 gap-3">
@@ -23,7 +32,8 @@
                 <div class="text-secondary small fw-bold text-uppercase mb-1">Invoice Details</div>
                 <div><span class="text-secondary">Invoice:</span> <strong>{{ $order->order_number }}</strong></div>
                 <div><span class="text-secondary">Date:</span> <strong>{{ $order->created_at->format('d M Y, h:i A') }}</strong></div>
-                <span class="badge rounded-pill soft-success mt-2">Payment {{ $order->amount_paid !== null ? 'Recorded' : 'Pending' }}</span>
+                <span class="badge rounded-pill {{ $order->payment_status === 'paid' ? 'soft-success' : ($order->payment_status === 'refunded' ? 'soft-danger' : 'soft-warning') }} mt-2">Payment {{ ucfirst($order->payment_status) }}</span>
+                <span class="badge rounded-pill {{ $order->status === 'cancelled' ? 'soft-danger' : 'soft-success' }} mt-1">Order {{ ucfirst($order->status) }}</span>
             </div>
         </div>
         <div class="table-responsive">

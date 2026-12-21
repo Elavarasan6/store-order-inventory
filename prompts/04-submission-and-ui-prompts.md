@@ -109,6 +109,24 @@ Convert product rows to type-and-select controls. Users should be able to type a
 - Do not trust displayed product names or browser totals.
 - Keep old and new customer flows functional.
 
+## Prompt 4.5 - Payment, Stock Ledger, PDF, CSV, and Cancellation
+
+**Role**
+
+Act as a senior Laravel operations developer.
+
+**Task**
+
+Add payment status, stock movement history, invoice PDF download, CSV order export, and order cancellation with automatic stock restoration.
+
+**Constraints**
+
+- Use database transactions for cancellation.
+- Restore every cancelled order item through locked product records.
+- Record sale and cancellation stock movements.
+- Prevent repeated cancellation.
+- Generate PDFs and CSV exports with clear file names.
+
 ## Prompt 4.4 - Testing and Submission
 
 **Role**

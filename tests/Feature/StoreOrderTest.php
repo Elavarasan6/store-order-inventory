@@ -186,4 +186,66 @@ class StoreOrderTest extends TestCase
 
         Queue::assertPushed(SendOrderConfirmation::class);
     }
+
+    public function test_cancelling_an_order_restores_stock_and_records_movement(): void
+    {
+        $product = $this->product(['stock_quantity' => 10]);
+
+        $created = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+        ])->assertCreated();
+
+        $orderId = $created->json('data.id');
+
+        $this->post("/orders/{$orderId}/cancel")
+            ->assertRedirect();
+
+        $this->assertSame(10, $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('orders', [
+            'id' => $orderId,
+            'status' => 'cancelled',
+            'payment_status' => 'refunded',
+        ]);
+        $this->assertDatabaseHas('stock_movements', [
+            'order_id' => $orderId,
+            'product_id' => $product->id,
+            'change_quantity' => 3,
+            'reason' => 'cancellation',
+        ]);
+    }
+
+    public function test_it_exports_orders_as_csv(): void
+    {
+        $response = $this->get('/orders/export/csv');
+
+        $response->assertOk();
+        $this->assertStringStartsWith(
+            'text/csv',
+            $response->headers->get('content-type') ?? '',
+        );
+    }
+
+    public function test_it_generates_a_pdf_invoice(): void
+    {
+        $product = $this->product();
+
+        $created = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'John', 'email' => 'john@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertCreated();
+
+        $orderId = $created->json('data.id');
+
+        $this->get("/orders/{$orderId}/pdf")
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_stock_movement_ledger_is_available(): void
+    {
+        $this->get('/stock-movements')
+            ->assertOk()
+            ->assertSee('Stock movement ledger');
+    }
 }

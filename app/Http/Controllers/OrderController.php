@@ -6,8 +6,12 @@ use App\Http\Requests\CreateOrderRequest;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Services\OrderService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -43,6 +47,15 @@ class OrderController extends Controller
         $orders = Order::with('customer')->latest()->paginate(10);
 
         return view('orders.index', compact('orders'));
+    }
+
+    public function stockMovements(): View
+    {
+        $movements = StockMovement::with(['product', 'order'])
+            ->latest()
+            ->paginate(20);
+
+        return view('stock-movements.index', compact('movements'));
     }
 
     /**
@@ -94,5 +107,94 @@ class OrderController extends Controller
         $order->load(['customer', 'items.product']);
 
         return view('orders.show', compact('order'));
+    }
+
+    public function pdf(Order $order): Response
+    {
+        $order->load(['customer', 'items.product']);
+
+        $pdf = Pdf::loadView('orders.pdf', compact('order'))
+            ->setPaper('a4', 'portrait');
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$order->order_number.'.pdf"',
+        ]);
+    }
+
+    public function exportCsv()
+    {
+        $orders = Order::with('customer')->latest()->get();
+
+        return response()->streamDownload(function () use ($orders) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'Order Number',
+                'Customer',
+                'Email',
+                'Subtotal',
+                'Tax',
+                'Grand Total',
+                'Amount Paid',
+                'Payment Status',
+                'Order Status',
+                'Date',
+            ]);
+
+            foreach ($orders as $order) {
+                fputcsv($handle, [
+                    $order->order_number,
+                    $order->customer->name,
+                    $order->customer->email,
+                    $order->subtotal,
+                    $order->tax_amount,
+                    $order->grand_total,
+                    $order->amount_paid,
+                    $order->payment_status,
+                    $order->status,
+                    $order->created_at->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($handle);
+        }, 'orders.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
+    }
+
+    public function cancel(Order $order): RedirectResponse
+    {
+        if ($order->status === 'cancelled') {
+            return back()->withErrors(['order' => 'This order has already been cancelled.']);
+        }
+
+        DB::transaction(function () use ($order) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $lockedOrder->load('items');
+
+            foreach ($lockedOrder->items as $item) {
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->firstOrFail();
+                $stockBefore = $product->stock_quantity;
+                $product->increment('stock_quantity', $item->quantity);
+
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'order_id' => $lockedOrder->id,
+                    'change_quantity' => $item->quantity,
+                    'stock_before' => $stockBefore,
+                    'stock_after' => $stockBefore + $item->quantity,
+                    'reason' => 'cancellation',
+                    'note' => 'Stock restored for '.$lockedOrder->order_number,
+                ]);
+            }
+
+            $lockedOrder->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'payment_status' => 'refunded',
+            ]);
+        });
+
+        return back()->with('success', 'Order cancelled and stock restored.');
     }
 }

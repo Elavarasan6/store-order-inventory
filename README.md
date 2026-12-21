@@ -178,6 +178,11 @@ The professional, chronological AI development prompts are retained in the numbe
 - [x] Product, customer, order, API, queue, and low-stock functionality
 - [x] PHPUnit unit and feature tests
 - [x] Prompt log in `prompts/`
+- [x] Payment status and order status badges
+- [x] Printable/PDF invoice download
+- [x] CSV order export
+- [x] Stock movement ledger
+- [x] Cancelled-order stock restoration
 - [ ] 5-10 minute narrated application walkthrough recording
 - [ ] Public recording link submitted to the HR email
 

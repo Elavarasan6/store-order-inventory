@@ -19,6 +19,9 @@ class Order extends Model
         'grand_total',
         'amount_paid',
         'balance',
+        'payment_status',
+        'status',
+        'cancelled_at',
     ];
 
     protected function casts(): array
@@ -29,6 +32,7 @@ class Order extends Model
             'grand_total' => 'decimal:2',
             'amount_paid' => 'decimal:2',
             'balance' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 

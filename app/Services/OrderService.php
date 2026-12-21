@@ -6,6 +6,7 @@ use App\Jobs\SendOrderConfirmation;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -98,6 +99,10 @@ class OrderService
                 'balance' => $amountPaidCents > 0
                     ? $this->centsToDecimal($balanceCents)
                     : null,
+                'payment_status' => $amountPaidCents >= $grandTotalCents && $amountPaidCents > 0
+                    ? 'paid'
+                    : 'pending',
+                'status' => 'completed',
             ]);
 
             foreach ($quantities as $productId => $quantity) {
@@ -117,7 +122,18 @@ class OrderService
                     'total' => $this->centsToDecimal($lineSubtotalCents + $lineTaxCents),
                 ]);
 
+                $stockBefore = $product->stock_quantity;
                 $product->decrement('stock_quantity', $quantity);
+
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'order_id' => $order->id,
+                    'change_quantity' => -$quantity,
+                    'stock_before' => $stockBefore,
+                    'stock_after' => $stockBefore - $quantity,
+                    'reason' => 'sale',
+                    'note' => 'Stock deducted for '.$order->order_number,
+                ]);
             }
 
             return $order->load(['customer', 'items.product']);

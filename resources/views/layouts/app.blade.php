@@ -122,6 +122,7 @@
             <a class="side-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-receipt-cutoff"></i><span>New Billing</span></a>
             <a class="side-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}"><i class="bi bi-bag-fill"></i><span>Orders</span></a>
             <a class="side-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}"><i class="bi bi-box-seam-fill"></i><span>Products</span></a>
+            <a class="side-link {{ request()->routeIs('stock-movements.*') ? 'active' : '' }}" href="{{ route('stock-movements.index') }}"><i class="bi bi-arrow-left-right"></i><span>Stock Ledger</span></a>
             <a class="side-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}"><i class="bi bi-people-fill"></i><span>Customers</span></a>
         </nav>
         <div class="sidebar-footer">
