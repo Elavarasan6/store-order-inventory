@@ -13,7 +13,7 @@
         <div class="d-flex gap-2 no-print">
             <a class="btn btn-light" href="{{ route('orders.pdf', $order) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF</a>
             <button class="btn btn-light" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Bill</button>
-            @if ($order->status !== 'cancelled')
+            @if ($order->status !== 'cancelled' && auth()->user()?->isAdmin())
                 <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Cancel this order and restore all stock?')">
                     @csrf
                     <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-2"></i>Cancel Order</button>

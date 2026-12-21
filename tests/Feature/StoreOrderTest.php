@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\SendOrderConfirmation;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -11,6 +12,14 @@ use Tests\TestCase;
 class StoreOrderTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create([
+            'role' => 'admin',
+        ]));
+    }
 
     public function test_billing_page_has_customer_and_product_select_controls(): void
     {
@@ -247,5 +256,27 @@ class StoreOrderTest extends TestCase
         $this->get('/stock-movements')
             ->assertOk()
             ->assertSee('Stock movement ledger');
+    }
+
+    public function test_two_competing_orders_cannot_oversell_one_unit(): void
+    {
+        $product = $this->product(['stock_quantity' => 1]);
+
+        $first = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'First Buyer', 'email' => 'first@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+
+        $second = $this->postJson('/api/orders', [
+            'customer' => ['name' => 'Second Buyer', 'email' => 'second@example.com'],
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+
+        $successful = collect([$first, $second])
+            ->filter(fn ($response) => $response->status() === 201)
+            ->count();
+
+        $this->assertSame(1, $successful);
+        $this->assertSame(0, $product->fresh()->stock_quantity);
     }
 }

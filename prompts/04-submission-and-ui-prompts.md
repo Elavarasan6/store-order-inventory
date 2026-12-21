@@ -109,6 +109,18 @@ Convert product rows to type-and-select controls. Users should be able to type a
 - Do not trust displayed product names or browser totals.
 - Keep old and new customer flows functional.
 
+## Prompt 4.6 - Authentication and Concurrency
+
+**Role**
+
+Act as a Laravel security and concurrency engineer.
+
+**Task**
+
+Add session authentication with Admin and Counter roles. Protect web routes, provide login/logout UI, seed demo accounts, and restrict order cancellation to administrators.
+
+Add concurrency coverage proving competing orders against one inventory unit cannot oversell. Continue using database transactions and `lockForUpdate()` for all stock deductions.
+
 ## Prompt 4.5 - Payment, Stock Ledger, PDF, CSV, and Cancellation
 
 **Role**

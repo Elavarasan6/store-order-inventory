@@ -85,6 +85,17 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Open `http://127.0.0.1:8000`.
 
+## Authentication
+
+The web application requires login. Demo accounts created by `php artisan db:seed`:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@retailpro.local` | `Admin@123` |
+| Counter | `counter@retailpro.local` | `Counter@123` |
+
+Only administrators can cancel orders and restore stock. Counter users can create orders and view reports.
+
 The queue worker is required to process confirmation jobs:
 
 ```powershell

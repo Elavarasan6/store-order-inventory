@@ -135,7 +135,15 @@
             <div class="topbar-title">Store workspace<strong>@yield('title', 'Overview')</strong></div>
             <div class="topbar-actions">
                 <a class="icon-button" href="{{ route('billing') }}" title="Create bill"><i class="bi bi-plus-lg"></i></a>
-                <span class="avatar">SB</span>
+                <span class="avatar" title="{{ auth()->user()->name ?? 'User' }}">
+                    {{ strtoupper(substr(auth()->user()->name ?? 'SB', 0, 2)) }}
+                </span>
+                @auth
+                    <form method="POST" action="{{ route('logout') }}" class="ms-1">
+                        @csrf
+                        <button class="icon-button border-0" title="Logout" type="submit"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                @endauth
             </div>
         </header>
         <main class="content">

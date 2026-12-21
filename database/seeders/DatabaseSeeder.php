@@ -4,8 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Customer;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,6 +18,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        User::query()->updateOrCreate(
+            ['email' => 'admin@retailpro.local'],
+            [
+                'name' => 'Administrator',
+                'password' => Hash::make('Admin@123'),
+                'role' => 'admin',
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'counter@retailpro.local'],
+            [
+                'name' => 'Billing Counter',
+                'password' => Hash::make('Counter@123'),
+                'role' => 'counter',
+            ],
+        );
+
         $products = [
             ['Bread', 'PRD-BREAD', 50.00, 5.00, 4],
             ['Milk', 'PRD-MILK', 32.00, 5.00, 9],
